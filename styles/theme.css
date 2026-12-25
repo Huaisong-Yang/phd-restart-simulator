@@ -1,0 +1,64 @@
+:root {
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+
+  --rarity-common: #8b949e;
+  --rarity-rare: #58a6ff;
+  --rarity-epic: #bc8cff;
+  --rarity-legendary: #f0b72f;
+
+  --heu-navy: #0a2540;
+  --heu-navy-deep: #06182c;
+  --heu-gold: #f0b72f;
+  --heu-gold-soft: rgba(240, 183, 47, 0.16);
+}
+
+/* 经典暗黑高对比主题（默认） */
+[data-theme="dark"] {
+  --bg: #0b0f16;
+  --bg-elev: #121822;
+  --surface: #161d29;
+  --surface-hover: #1d2636;
+  --border: #2a3446;
+  --border-strong: #3d4b63;
+  --text: #eef2f7;
+  --text-muted: #98a6bb;
+  --text-dim: #6c7a90;
+  --accent: #58a6ff;
+  --accent-bg: rgba(88, 166, 255, 0.14);
+  --danger: #f85149;
+  --danger-bg: rgba(248, 81, 73, 0.14);
+  --warn: #d29922;
+  --warn-bg: rgba(210, 153, 34, 0.14);
+  --ok: #3fb950;
+  --ok-bg: rgba(63, 185, 80, 0.14);
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --glow-gold: 0 0 28px rgba(240, 183, 47, 0.22);
+}
+
+/* 学术论文白主题 */
+[data-theme="light"] {
+  --bg: #f6f4ee;
+  --bg-elev: #fffdf8;
+  --surface: #ffffff;
+  --surface-hover: #f2efe7;
+  --border: #dcd6c7;
+  --border-strong: #bfb7a3;
+  --text: #1c2430;
+  --text-muted: #525f70;
+  --text-dim: #7b8696;
+  --accent: #1d4ed8;
+  --accent-bg: rgba(29, 78, 216, 0.09);
+  --danger: #c81e1e;
+  --danger-bg: rgba(200, 30, 30, 0.08);
+  --warn: #a16207;
+  --warn-bg: rgba(161, 98, 7, 0.1);
+  --ok: #15803d;
+  --ok-bg: rgba(21, 128, 61, 0.09);
+  --shadow: 0 10px 28px rgba(28, 36, 48, 0.09);
+  --glow-gold: 0 8px 26px rgba(180, 130, 20, 0.22);
+  --rarity-common: #57606a;
+  --rarity-rare: #1d4ed8;
+  --rarity-epic: #7c3aed;
+  --rarity-legendary: #b45309;
+}
