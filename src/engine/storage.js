@@ -14,6 +14,7 @@
     totalRuns: 0,
     unlockedEndings: [],
     seenTalents: [],
+    lastRunEventIds: [],
     history: [], // recent 20 runs
     inheritedTalentId: null,
     theme: 'dark',
@@ -41,6 +42,7 @@
         ...parsed,
         unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
         seenTalents: Array.isArray(parsed.seenTalents) ? parsed.seenTalents : [],
+        lastRunEventIds: Array.isArray(parsed.lastRunEventIds) ? parsed.lastRunEventIds : [],
         history: Array.isArray(parsed.history) ? parsed.history : []
       };
     } catch (_) {
@@ -108,6 +110,13 @@
     save(data);
   }
 
+  function recordLastRunEvents(eventIds) {
+    const data = load();
+    data.lastRunEventIds = Array.isArray(eventIds) ? eventIds.slice(0, 80) : [];
+    save(data);
+    return data;
+  }
+
   function clearAll() {
     const store = getStore();
     if (store) {
@@ -123,6 +132,7 @@
     save,
     recordSeenTalents,
     recordRunSummary,
+    recordLastRunEvents,
     setInheritedTalent,
     setTheme,
     setSound,

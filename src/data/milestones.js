@@ -846,6 +846,172 @@
           }
         }
       ]
+    },
+
+    // ===== 13. 6 个随机突发趣味小抉择 =====
+    {
+      id: 'ms_rand_weekend_ppt',
+      title: '周末晚十点 · 导师急要修改版 PPT',
+      badge: '突发事件 · 抉择',
+      desc: '周六晚上十点，你刚敷上面膜准备躺平，手机震动弹出导师消息：“明早八点汇报，PPT 第 6 页和第 11 页再润色一下，发我终版。”',
+      choices: [
+        {
+          id: 'do_now',
+          label: '秒回“收到！”，立刻爬起来通宵精修',
+          hint: '导师好感暴涨，掉体质和心态',
+          resolve: () => ({
+            text: '你顶着面膜把图全部重对齐到像素级，凌晨一点发回邮箱。导师破天荒回了个大拇指：“辛苦，很专业！”',
+            delta: { advisor: 14, VIT: -1, SAN: -1, hair: -2 }
+          })
+        },
+        {
+          id: 'delay_morning',
+          label: '先敷完睡一觉，明早六点半爬起来改',
+          hint: '护住身体底线，效果中规中矩',
+          resolve: () => ({
+            text: '你稳稳睡了六小时，清晨清醒高效地完成了修改并踩点发出，心态和身体都保住了。',
+            delta: { advisor: 6, VIT: 1, research: 6 }
+          })
+        },
+        {
+          id: 'ai_polish',
+          label: '丢给 AI 重排文案结构，自己微调图表 30 分钟搞定',
+          hint: '省时省力，但看运气防翻车',
+          resolve: (s, rng) => rng() < 0.72
+            ? { text: 'AI 提炼的汇报金句让导师眼前一亮，你半小时收工继续躺平，堪称当代效率大师！', delta: { advisor: 10, SAN: 2 } }
+            : { text: 'AI 把一个关键公式符号顺手改错，导师一眼挑了出来，你尴尬得脚趾抠地连夜补发修正版。', delta: { advisor: -4, SAN: -1 } }
+        }
+      ]
+    },
+    {
+      id: 'ms_rand_bbq_invite',
+      title: '同门盛情邀约 · 今晚放风撸串',
+      badge: '突发事件 · 抉择',
+      desc: '周五傍晚，隔壁工位同门拍拍你肩膀：“别卷了！走，出去吃顿烤串/吹海风解压，AA 才六十！”',
+      choices: [
+        {
+          id: 'join_bbq',
+          label: '欣然赴约，痛快吃喝吐槽一整晚',
+          hint: '心态大幅回血，微花私房钱',
+          resolve: () => ({
+            text: '大家把对期刊、系统和作息的吐槽全拌进了孜然味里，笑到肚子疼，回宿舍睡得格外香甜。',
+            delta: { SAN: 3, VIT: 1, money: -65 }
+          })
+        },
+        {
+          id: 'stay_grind',
+          label: '忍痛婉拒，留工位死磕关键算例',
+          hint: '科研和大论文小爆一波',
+          resolve: () => ({
+            text: '你挥别同门独自留在安静的工位，一口气跑完六组对比工况并写完分析，进度条肉眼可见涨了一截。',
+            delta: { research: 22, thesis: 5, SAN: -1, hair: -2 }
+          })
+        }
+      ]
+    },
+    {
+      id: 'ms_rand_coauthor_help',
+      title: '同门救急 · 帮调代码换挂二作',
+      badge: '突发事件 · 抉择',
+      desc: '一位即将毕业的同门火急火燎跑来求助，他的后处理脚本卡死怎么都出不来图，承诺弄好给你挂共同作者。',
+      choices: [
+        {
+          id: 'help_out',
+          label: '义不容辞！抽出两天帮他彻查修好',
+          hint: '积攒人脉与导师口碑，短期略占时间',
+          resolve: () => ({
+            text: '你顺手帮他把整个数据处理流程重构得飞快，同门感动得连请两顿饭，顺带也在组里立住了“技术大腿”口碑！',
+            delta: { advisor: 8, SAN: 2, LUK: 1, research: 8 }
+          })
+        },
+        {
+          id: 'give_hint',
+          label: '点拨核心思路和排查方向，让他自己改',
+          hint: '平衡双方利益，不耽误自身进度',
+          resolve: () => ({
+            text: '你三言两语点出矩阵维度错位问题，他半小时就自己修通了，皆大欢喜！',
+            delta: { advisor: 4, SAN: 1, research: 12 }
+          })
+        }
+      ]
+    },
+    {
+      id: 'ms_rand_enterprise_rush',
+      title: '合作企业加塞 · 临时要一份紧急汇报',
+      badge: '突发事件 · 抉择',
+      desc: '合作企业突然通知后天要向上级领导汇报进度，点名需要你提供最新曲线图与 8 页技术说明材料。',
+      choices: [
+        {
+          id: 'polish_hard',
+          label: '咬牙连轴转，交出甲方面试级高颜值材料',
+          hint: '导师和甲方双满意，但大论文暂停两天',
+          resolve: () => ({
+            text: '汇报大获成功！甲方总工在群里实名夸赞，导师一开心也给你记了一笔大功。',
+            delta: { advisor: 14, money: 500, VIT: -1, thesis: -1 }
+          })
+        },
+        {
+          id: 'reuse_old',
+          label: '复用上月阶段性图表快速排版交差',
+          hint: '稳妥省心，专心推进自己论文',
+          resolve: () => ({
+            text: '你花两小时更新了关键数据与封面页，顺利过关，把宝贵精力留给了自己的毕业主线。',
+            delta: { advisor: 4, thesis: 6, research: 8 }
+          })
+        }
+      ]
+    },
+    {
+      id: 'ms_rand_intl_conf',
+      title: '国际学术会议 · 线上还是线下？',
+      badge: '突发事件 · 抉择',
+      desc: '你投的国际会议中了 Oral 报告！现在需要决定是申请线下参会开拓眼界，还是线上放录音稳稳省心。',
+      choices: [
+        {
+          id: 'offline_oral',
+          label: '硬核线下全英文报告 + 茶歇社交',
+          hint: '拓展人脉、提升科研灵感与导师好感',
+          resolve: () => ({
+            text: '虽然上台前手心冒汗，但流畅讲完收获满堂掌声，茶歇还顺手认识了两位研究方向高度契合的同行！',
+            delta: { SAN: 2, INT: 1, activity: 1, intlExchange: 1, advisor: 8, money: -600 }
+          })
+        },
+        {
+          id: 'online_safe',
+          label: '线上会议稳稳读稿，省下路费继续写论文',
+          hint: '低耗省心，稳拿交流记录',
+          resolve: () => ({
+            text: '你在工位对着屏幕稳稳念完提前练了十遍的稿子，顺利拿到交流证明，顺带多推进了一节大论文。',
+            delta: { activity: 1, intlExchange: 1, thesis: 7, SAN: 1 }
+          })
+        }
+      ]
+    },
+    {
+      id: 'ms_rand_delay_gig',
+      title: '延毕期小插曲 · 靠谱技术外包邀约',
+      badge: '延毕突发 · 抉择',
+      desc: '延毕后正对着瘪瘪的钱包发愁，一位早已毕业的师兄问你要不要接一个周期两周的仿真/数据分析私活，报酬挺香。',
+      choices: [
+        {
+          id: 'take_gig',
+          label: '接下！边回血边磨练工程手艺',
+          hint: '存款大涨心情舒畅，略拖延一点大论文',
+          resolve: () => ({
+            text: '两周高效交付拿到一笔丰厚酬劳（经济纯彩蛋，开心就好），顺便重新找回了“我写的东西挺值钱”的自信！',
+            delta: { money: 4800, SAN: 2, thesis: -2 }
+          })
+        },
+        {
+          id: 'decline_focus',
+          label: '果断婉拒！一心一意冲刺答辩毕业',
+          hint: '全力加速大论文与科研产出',
+          resolve: () => ({
+            text: '你谢过师兄好意，继续全身心扑在毕业论文上，本月推进速度堪比开了倍速！',
+            delta: { thesis: 14, research: 22, SAN: 1 }
+          })
+        }
+      ]
     }
   ];
 

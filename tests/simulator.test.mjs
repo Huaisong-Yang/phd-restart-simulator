@@ -30,8 +30,9 @@ test('Data integrity: unique IDs across talents, events, milestones, endings', (
   checkUnique([...eventsCommon, ...eventsDisc, ...eventsHEU], 'event');
   checkUnique(milestonesMod.MILESTONES, 'milestone');
   checkUnique(endingsMod.ENDINGS, 'ending');
+  const allEvents = [...eventsCommon, ...eventsDisc, ...eventsHEU];
   assert.ok(talentsMod.TALENTS.length >= 50, 'Expected >= 50 talents');
-  assert.ok(eventsCommon.length + eventsDisc.length + eventsHEU.length >= 115, 'Expected >= 115 events');
+  assert.ok(allEvents.length >= 260, `Expected >= 260 unique events, got ${allEvents.length}`);
   assert.ok(endingsMod.ENDINGS.length >= 26, 'Expected >= 26 endings');
 });
 
@@ -105,7 +106,7 @@ test('HEU M1 campus choice & Harbin hidden canteen gating', () => {
     assert.ok(ev, `Missing Harbin canteen event ${hid}`);
     assert.equal(ev.condition(sim.state), false, `${hid} must be locked for Yantai before visiting Harbin lab`);
   }
-  for (const yid of ['heu_yt_haiyunge_1', 'heu_yt_haiyunge_2', 'heu_yt_dorm_water', 'heu_yt_dorm_washer', 'heu_yt_xingzhi']) {
+  for (const yid of ['heu_yt_hyg_bbq', 'heu_yt_hyg_chicken', 'heu_yt_hyg_noodle3', 'heu_yt_hyg_malatang', 'heu_yt_hyg_combo', 'heu_yt_dorm_water', 'heu_yt_dorm_washer', 'heu_yt_xingzhi']) {
     const ev = findEv(yid);
     assert.ok(ev, `Missing Yantai event ${yid}`);
     assert.equal(ev.condition(sim.state), true, `${yid} must be eligible for Yantai campus`);
@@ -208,6 +209,51 @@ test('Economy safety invariant: negative money never harms VIT/SAN or ends the r
   assert.equal(s.state.stats.SAN, beforeSan);
   assert.equal(s.checkVitalEndings(), false);
   assert.equal(s.state.ended, false);
+});
+
+test('Anti-repetition check: 50 HEU runs keep duplicate event rate < 2% and paper log dup < 5%', () => {
+  let dupEventRateSum = 0;
+  let dupPaperRateSum = 0;
+  let totalEvents = 0;
+  const globalSeen = new Set();
+
+  for (let i = 0; i < 50; i++) {
+    const sim = new simMod.PhDSimulator({ seed: 5000 + i });
+    sim.startRun({
+      disciplineId: 'heu_name',
+      talentIds: ['haiyunge_foodie', 'hydro_god', 'cyber_ladder_master'],
+      stats: { INT: 6, VIT: 6, SAN: 5, LUK: 3 }
+    });
+    let g = 0;
+    while (!sim.state.ended && g < 150) {
+      g++;
+      if (sim.state.activeChoice) sim.resolveChoice(0);
+      else sim.stepMonth();
+    }
+    const evLogs = sim.state.logs.filter((l) => l.type === 'event');
+    evLogs.forEach((l) => globalSeen.add(l.text));
+    totalEvents += evLogs.length;
+    if (evLogs.length) {
+      const uniq = new Set(evLogs.map((l) => l.text)).size;
+      dupEventRateSum += (evLogs.length - uniq) / evLogs.length;
+    }
+    const pLogs = sim.state.logs.filter((l) => l.type.startsWith('paper_'));
+    if (pLogs.length) {
+      const pUniq = new Set(pLogs.map((l) => l.text)).size;
+      dupPaperRateSum += (pLogs.length - pUniq) / pLogs.length;
+    }
+  }
+
+  const avgDupEvent = dupEventRateSum / 50;
+  const avgDupPaper = dupPaperRateSum / 50;
+  console.log(`\n=== Anti-Repetition Report (50 HEU runs) ===`);
+  console.log(`Event count in pool: ${eventsCommon.length} common + ${eventsDisc.length} disc + ${eventsHEU.length} HEU = ${eventsCommon.length + eventsDisc.length + eventsHEU.length}`);
+  console.log(`Distinct event texts seen across 50 runs: ${globalSeen.size} (total fired: ${totalEvents})`);
+  console.log(`Avg per-run exact-dup event rate: ${(avgDupEvent * 100).toFixed(2)}% [Target: < 2.0%]`);
+  console.log(`Avg per-run exact-dup paper log rate: ${(avgDupPaper * 100).toFixed(2)}% [Target: < 5.0%]`);
+
+  assert.ok(avgDupEvent < 0.02, `Avg duplicate event rate ${(avgDupEvent * 100).toFixed(2)}% >= 2.0%`);
+  assert.ok(avgDupPaper < 0.05, `Avg duplicate paper log rate ${(avgDupPaper * 100).toFixed(2)}% >= 5.0%`);
 });
 
 test('1000-run Monte Carlo balance test (地狱硬核写实: 4y grad ~15%-26%)', () => {

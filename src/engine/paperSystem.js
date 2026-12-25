@@ -168,6 +168,91 @@
     return s.pubScore >= disc.gradPubReq;
   }
 
+  const PAPER_TEMPLATES = {
+    accept: [
+      (p) => `🎉 好消息！投稿至《${p.venue}》[${p.tier}类] 的论文正式 Accept 录用！`,
+      (p) => `🎉 凌晨邮件弹出“Decision: Accept”！《${p.venue}》[${p.tier}类] 稳稳拿下，今晚值得加个鸡腿。`,
+      (p) => `🎉 历经漫长等待，《${p.venue}》[${p.tier}类] 终于绿灯放行！你忍不住截图发了个小分组朋友圈。`,
+      (p) => `🎉 主编大笔一挥录用！《${p.venue}》[${p.tier}类] 正式落袋，毕业进度条喜提一大截。`,
+      (p) => `🎉 奇迹降临！《${p.venue}》[${p.tier}类] 两位审稿人一致放行，连编辑部都夸图表清晰。`,
+      (p) => `🎉 查了十遍不是诈骗邮件！《${p.venue}》[${p.tier}类] 确认正式 Accept，赶紧转给导师报喜。`
+    ],
+    acceptEsi: [
+      (p) => `🎉 论文《${p.venue}》[${p.tier}类] 录用，且同步冲上 **ESI 高被引**（跨级认定）！`,
+      (p) => `🎉 双喜临门！《${p.venue}》[${p.tier}类] 不仅录用还入选 **ESI 高被引**，成果直接跨级升级！`,
+      (p) => `🎉 科研爆种！《${p.venue}》[${p.tier}类] 刚见刊引用曲线就一路飙升，喜提 **ESI 高被引** 跳级！`,
+      (p) => `🎉 锦鲤附体！《${p.venue}》[${p.tier}类] 成为领域热点冲上 **ESI 高被引**，学院细则红利吃满！`,
+      (p) => `🎉 不可思议！你的《${p.venue}》[${p.tier}类] 被海内外团队疯狂引用，直接触发 **ESI 高被引** 认定！`,
+      (p) => `🎉 导师看完 Scopus 引用数据笑得合不拢嘴：《${p.venue}》[${p.tier}类] 正式晋升 **ESI 高被引**！`
+    ],
+    minorRev: [
+      (p) => `《${p.venue}》返回 Minor Revision（小修），审稿人对整体工作非常认可！`,
+      (p) => `稳了大半！《${p.venue}》给出小修意见，基本只是改几处表述和图表字号。`,
+      (p) => `《${p.venue}》状态变为 Minor Revision，审稿人甚至夸了你的方法“novel and practical”。`,
+      (p) => `收到《${p.venue}》小修通知：补充两句讨论、统一参考文献格式即可，胜利近在眼前！`,
+      (p) => `《${p.venue}》小修！你长舒一口气，连夜把审稿人挑出的三个标点符号改得像艺术品。`,
+      (p) => `审稿意见意外温柔：《${p.venue}》给予小修，离正式 Accept 只差临门一脚！`
+    ],
+    majorRev: [
+      (p) => `⚠️ 《${p.venue}》返回 Major Revision（大修），Reviewer #2 留下一长串密密麻麻的修改意见。`,
+      (p) => `⚠️ 《${p.venue}》大修！Reviewer #1 热情点赞，Reviewer #2 却要求你补充三组全新对比算例。`,
+      (p) => `⚠️ 邮箱弹出《${p.venue}》Major Revision，附件里足足 12 条意见，第一条就质疑核心假设。`,
+      (p) => `⚠️ 《${p.venue}》进入大修关卡：审稿人说“数据有趣，但机理分析请再深入一点”。`,
+      (p) => `⚠️ 喜忧参半！《${p.venue}》没拒你而是给了大修，接下来一个月要和 Response Letter 死磕了。`,
+      (p) => `⚠️ 《${p.venue}》发来大修通知，最后一行熟悉地写着：“Please ask a native speaker to polish.”`
+    ],
+    reject: [
+      (p) => `💔 扎心了！投稿至《${p.venue}》[${p.tier}类] 的稿件遗憾 Reject（拒稿）。擦干眼泪准备转投！`,
+      (p) => `💔 《${p.venue}》[${p.tier}类] 主编发来礼貌模板：“We regret to inform you...” 心态小崩。`,
+      (p) => `💔 一觉醒来收到《${p.venue}》[${p.tier}类] 拒稿信，审稿人觉得创新性还差一口气。`,
+      (p) => `💔 《${p.venue}》[${p.tier}类] 遗憾退稿！好消息是给了几条挺中肯的建议，正好改完转投。`,
+      (p) => `💔 惨遭《${p.venue}》[${p.tier}类] Reject，理由是“outside the scope of this journal”。`,
+      (p) => `💔 等了这么久，《${p.venue}》[${p.tier}类] 还是发来了拒信。你深呼吸三秒，打开下一家投稿系统。`
+    ],
+    resub: [
+      (p) => `你连夜调整格式，将稿件转投至《${p.venue}》[${p.tier}类]。`,
+      (p) => `不服输！连夜重排双栏模板并补了一张对比图，火速改投《${p.venue}》[${p.tier}类]。`,
+      (p) => `顺着审稿意见小修一番，你果断转战《${p.venue}》[${p.tier}类]，重新排队等待命运开奖。`,
+      (p) => `调整好心态重新出发，把被拒稿件降档改投《${p.venue}》[${p.tier}类]，求主编高抬贵手！`,
+      (p) => `换个封面信、换个期刊模板，你的论文再次踏上《${p.venue}》[${p.tier}类] 的外审征途。`,
+      (p) => `深夜两点按下 Submit，《${p.venue}》[${p.tier}类] 投稿成功——希望这次遇上天使审稿人。`
+    ],
+    minorAccept: [
+      (p) => `🎉 小修顺利返回，《${p.venue}》[${p.tier}类] 正式录用！`,
+      (p) => `🎉 小修稿件仅过十天即获编辑拍板，《${p.venue}》[${p.tier}类] 圆满 Accept！`,
+      (p) => `🎉 修改说明赢得满分好评，《${p.venue}》[${p.tier}类] 正式通知接收！`,
+      (p) => `🎉 《${p.venue}》[${p.tier}类] 小修通过！你终于把悬了半年的心放回了肚子里。`,
+      (p) => `🎉 清早刷邮箱迎来大惊喜：《${p.venue}》[${p.tier}类] 确认录用，即将进入校样阶段！`,
+      (p) => `🎉 毫无悬念！小修返稿直接被《${p.venue}》[${p.tier}类] 接受，成果墙再添一员。`
+    ],
+    majorAccept: [
+      (p) => `🎉 历经大修脱胎换骨，《${p.venue}》[${p.tier}类] 正式录用！`,
+      (p) => `🎉 二审终于过关！连挑剔的 Reviewer #2 都被你的万字 Rebuttal 折服，《${p.venue}》[${p.tier}类] 录用！`,
+      (p) => `🎉 爆肝补完的算例没有白费，《${p.venue}》[${p.tier}类] 正式发来 Accept 贺信！`,
+      (p) => `🎉 《${p.venue}》[${p.tier}类] 大修逆风翻盘成功！这一刻所有的熬夜都闪着金光。`,
+      (p) => `🎉 二审意见只有一句“All my concerns have been addressed”，《${p.venue}》[${p.tier}类] 顺利接收！`,
+      (p) => `🎉 顶住大修高压硬刚到底，《${p.venue}》[${p.tier}类] 最终拍板录用！`
+    ],
+    majorReject: [
+      (p) => `💔 大修返稿后仍被 Reviewer #2 死磕拒稿，《${p.venue}》退稿处理。`,
+      (p) => `💔 终究还是没躲过！二审另一位专家突然提出致命质疑，《${p.venue}》遗憾 Reject。`,
+      (p) => `💔 写完 15 页回复信还是没打动审稿人，《${p.venue}》宣告退稿，准备转投下家。`,
+      (p) => `💔 惨烈二审：《${p.venue}》主编写道“虽然修改很认真，但仍未达到本刊要求”，无奈退稿。`,
+      (p) => `💔 大修返修两轮仍被拒，《${p.venue}》成了你今晚最不想提起的名字。`,
+      (p) => `💔 《${p.venue}》大修失利退稿！好在补完的实验已经把稿子打磨得更加结实。`
+    ]
+  };
+
+  function pickPaperMsg(state, key, paper, rng) {
+    const arr = PAPER_TEMPLATES[key];
+    state.paperVariantCursor = state.paperVariantCursor || {};
+    let idx = state.paperVariantCursor[key];
+    if (idx === undefined) idx = Math.floor(rng() * arr.length);
+    else idx = (idx + 1) % arr.length;
+    state.paperVariantCursor[key] = idx;
+    return arr[idx](paper);
+  }
+
   function advancePapers(state, rng) {
     const logs = [];
     const disc = config.getDiscipline(state.disciplineId);
@@ -199,13 +284,13 @@
             }
             logs.push({
               type: 'paper_accept',
-              text: `🎉 论文《${p.venue}》[${p.tier}类] 录用，且同步冲上 **ESI 高被引**（跨级认定）！`,
+              text: pickPaperMsg(state, 'acceptEsi', p, rng),
               tags: [`录用·${p.tier}类`, 'ESI高被引']
             });
           } else {
             logs.push({
               type: 'paper_accept',
-              text: `🎉 好消息！投稿至《${p.venue}》[${p.tier}类] 的论文正式 Accept 录用！`,
+              text: pickPaperMsg(state, 'accept', p, rng),
               tags: [`录用·${p.venue}`]
             });
           }
@@ -216,7 +301,7 @@
           p.revisionBoost += 0.32;
           logs.push({
             type: 'paper_rev',
-            text: `《${p.venue}》返回 Minor Revision（小修），审稿人对整体工作非常认可！`,
+            text: pickPaperMsg(state, 'minorRev', p, rng),
             tags: ['小修']
           });
         } else if (r < effQuality * 0.35 + 0.52) {
@@ -231,7 +316,7 @@
           }
           logs.push({
             type: 'paper_rev',
-            text: `⚠️ 《${p.venue}》返回 Major Revision（大修），Reviewer #2 留下一长串密密麻麻的修改意见。`,
+            text: pickPaperMsg(state, 'majorRev', p, rng),
             tags: ['大修', 'SAN-1']
           });
           state.stats.SAN = Math.max(0, state.stats.SAN - (state.mods.sanResist && rng() < state.mods.sanResist ? 0 : 1));
@@ -239,11 +324,10 @@
           p.status = 'rejected';
           logs.push({
             type: 'paper_reject',
-            text: `💔 扎心了！投稿至《${p.venue}》[${p.tier}类] 的稿件遗憾 Reject（拒稿）。擦干眼泪准备转投！`,
+            text: pickPaperMsg(state, 'reject', p, rng),
             tags: ['拒稿', 'SAN-1']
           });
           state.stats.SAN = Math.max(0, state.stats.SAN - (state.mods.sanResist && rng() < state.mods.sanResist ? 0 : 1));
-          // 55% 概率自动降档重投，保持流水线不断
           if (rng() < 0.72) {
             const newTier = nextTierDown(p.tier);
             if (newTier !== 'D' || disc.id !== 'heu_name') {
@@ -252,7 +336,7 @@
               state.papers.push(resub);
               logs.push({
                 type: 'paper_submit',
-                text: `你连夜调整格式，将稿件转投至《${resub.venue}》[${resub.tier}类]。`,
+                text: pickPaperMsg(state, 'resub', resub, rng),
                 tags: [`转投·${resub.tier}类`]
               });
             }
@@ -263,7 +347,7 @@
         p.acceptedMonth = state.month;
         logs.push({
           type: 'paper_accept',
-          text: `🎉 小修顺利返回，《${p.venue}》[${p.tier}类] 正式录用！`,
+          text: pickPaperMsg(state, 'minorAccept', p, rng),
           tags: [`录用·${p.tier}类`]
         });
       } else if (p.status === 'major_rev' && p.monthsInReview >= p.reviewDuration) {
@@ -273,14 +357,14 @@
           p.acceptedMonth = state.month;
           logs.push({
             type: 'paper_accept',
-            text: `🎉 历经大修脱胎换骨，《${p.venue}》[${p.tier}类] 正式录用！`,
+            text: pickPaperMsg(state, 'majorAccept', p, rng),
             tags: [`录用·${p.tier}类`]
           });
         } else {
           p.status = 'rejected';
           logs.push({
             type: 'paper_reject',
-            text: `💔 大修返稿后仍被 Reviewer #2 死磕拒稿，《${p.venue}》退稿处理。`,
+            text: pickPaperMsg(state, 'majorReject', p, rng),
             tags: ['大修被拒']
           });
           const newTier = nextTierDown(p.tier);

@@ -259,8 +259,8 @@
         </div>
 
         <div class="meter-block">
-          <div class="meter-head"><span>🔬 当前研究攒稿</span><b>${snap.researchProgress}/150</b></div>
-          <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(100, Math.round((snap.researchProgress / 150) * 100))}%; background:var(--rarity-epic);"></div></div>
+          <div class="meter-head"><span>🔬 当前研究攒稿</span><b>${snap.researchProgress}/162</b></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:${Math.min(100, Math.round((snap.researchProgress / 162) * 100))}%; background:var(--rarity-epic);"></div></div>
         </div>
 
         <div class="paper-summary">

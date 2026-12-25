@@ -133,7 +133,7 @@
       this.events = allEventPool();
     }
 
-    startRun({ disciplineId, talentIds = [], stats }) {
+    startRun({ disciplineId, talentIds = [], stats, recentEventIds = [] }) {
       const disc = config.getDiscipline(disciplineId);
       const baseStats = {
         INT: clamp(Number(stats.INT) || 0, 0, 10),
@@ -232,6 +232,11 @@
         logs: [],
         highlights: [],
         seenEvents: new Set(),
+        eventCounts: {},
+        seenVariants: {},
+        recentEventSet: new Set(recentEventIds || []),
+        paperVariantCursor: {},
+        submitCursor: 0,
         cooldowns: {},
         firedMilestones: new Set()
       };
@@ -267,7 +272,7 @@
         let v = delta.VIT;
         if (v < 0) {
           if (s.mods.vitResist && this.rng() < s.mods.vitResist) v = Math.min(0, v + 1);
-          if (v < 0 && s.stats.VIT <= 3 && this.rng() < 0.28) v = 0;
+          if (v < 0 && s.stats.VIT <= 3 && this.rng() < 0.15) v = 0;
         }
         if (v !== 0) {
           s.stats.VIT = clamp(s.stats.VIT + v, 0, 25);
@@ -278,7 +283,7 @@
         let v = delta.SAN;
         if (v < 0) {
           if (s.mods.sanResist && this.rng() < s.mods.sanResist) v = Math.min(0, v + 1);
-          if (v < 0 && s.stats.SAN <= 3 && this.rng() < 0.28) v = 0;
+          if (v < 0 && s.stats.SAN <= 3 && this.rng() < 0.15) v = 0;
         }
         if (v !== 0) {
           s.stats.SAN = clamp(s.stats.SAN + v, 0, 25);
@@ -308,7 +313,7 @@
       }
       if (delta.research) {
         const mult = 1 + (s.mods.researchRate || 0);
-        const gain = delta.research > 0 ? Math.round(delta.research * 0.76 * mult) : delta.research;
+        const gain = delta.research > 0 ? Math.round(delta.research * 0.68 * mult) : delta.research;
         s.researchProgress = Math.max(0, s.researchProgress + gain);
         if (gain !== 0) tags.push(`科研${gain > 0 ? '+' : ''}${gain}`);
       }
@@ -343,19 +348,47 @@
       return tags;
     }
 
+    resolveEventText(ev) {
+      const s = this.state;
+      if (typeof ev.text === 'function') return ev.text(s, this.rng);
+      if (Array.isArray(ev.text) && ev.text.length > 0) {
+        const used = s.seenVariants[ev.id] || [];
+        const available = [];
+        for (let i = 0; i < ev.text.length; i++) {
+          if (!used.includes(i)) available.push(i);
+        }
+        const pool = available.length > 0 ? available : ev.text.map((_, i) => i);
+        const pickedIdx = pool[Math.floor(this.rng() * pool.length)];
+        if (available.length > 0) s.seenVariants[ev.id] = [...used, pickedIdx];
+        else s.seenVariants[ev.id] = [pickedIdx];
+        return ev.text[pickedIdx];
+      }
+      return String(ev.text || '');
+    }
+
     maybeSubmitPaper() {
       const s = this.state;
       const inFlight = s.papers.filter((p) => p.status === 'under_review' || p.status === 'major_rev' || p.status === 'minor_rev').length;
-      const threshold = 150;
+      const threshold = 162;
       if (s.researchProgress >= threshold && inFlight < 3) {
         s.researchProgress -= threshold;
         const paper = paperSystem.createPaper(s, this.rng);
         s.papers.push(paper);
+        const submitTemplates = [
+          (p) => `📝 科研成果成熟！你将论文投向《${p.venue}》[${p.tier}类]，正式开启漫长的 Under Review。`,
+          (p) => `📝 校对完第 8 版图表后狠心按下 Submit！稿件已发往《${p.venue}》[${p.tier}类]，求主编快点送审。`,
+          (p) => `📝 新成果打包投稿《${p.venue}》[${p.tier}类]！接下来每天最重要的运动就是刷新投稿系统状态。`,
+          (p) => `📝 赶在午夜前成功投出《${p.venue}》[${p.tier}类]，状态暂为 Submitted to Journal，今晚能睡个好觉了。`,
+          (p) => `📝 导师终于在微信回了句“投吧”！论文正式递交《${p.venue}》[${p.tier}类]，开启玄学外审盲盒。`,
+          (p) => `📝 图表配色调到满意、Cover Letter 改完三遍，论文顺利送进《${p.venue}》[${p.tier}类] 队列！`
+        ];
+        const idx = s.submitCursor % submitTemplates.length;
+        s.submitCursor += 1;
         this.pushLog({
           month: s.month,
           dateLabel: config.formatMonth(s.month),
           type: 'paper_submit',
-          text: `📝 科研成果成熟！你将论文投向《${paper.venue}》[${paper.tier}类]，正式开启漫长的 Under Review。`,
+          text: submitTemplates[idx](paper),
           tags: [`投稿·${paper.tier}类`]
         });
       }
@@ -376,11 +409,20 @@
       if (candidates.length === 0) return null;
 
       let total = 0;
-      for (const c of candidates) total += (c.weight || 1);
+      const weights = candidates.map((c) => {
+        const count = s.eventCounts[c.id] || 0;
+        let w = c.weight || 1;
+        if (count === 1) w *= 0.08;
+        else if (count >= 2) w *= 0.01;
+        else if (s.recentEventSet && s.recentEventSet.has(c.id)) w *= 0.55;
+        total += w;
+        return w;
+      });
+
       let r = this.rng() * total;
-      for (const c of candidates) {
-        r -= (c.weight || 1);
-        if (r <= 0) return c;
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return candidates[i];
       }
       return candidates[candidates.length - 1];
     }
@@ -832,6 +874,27 @@
         fireOnce('ethics', 'ms_ethics_crisis');
         return this.getSnapshot();
       }
+      // 随机穿插 2~3 个突发趣味抉择（避开固定节点月份）
+      if (s.month === 15 && !s.firedMilestones.has('rand_early') && this.rng() < 0.72) {
+        s.firedMilestones.add('rand_early');
+        const pool = ['ms_rand_weekend_ppt', 'ms_rand_bbq_invite'];
+        this.triggerMilestone(pool[Math.floor(this.rng() * pool.length)]);
+        return this.getSnapshot();
+      }
+      if (s.month === 30 && !s.firedMilestones.has('rand_mid') && this.rng() < 0.72) {
+        s.firedMilestones.add('rand_mid');
+        const pool = ['ms_rand_coauthor_help', 'ms_rand_enterprise_rush'];
+        this.triggerMilestone(pool[Math.floor(this.rng() * pool.length)]);
+        return this.getSnapshot();
+      }
+      if (s.month === 40 && !s.firedMilestones.has('rand_late') && this.rng() < 0.65) {
+        fireOnce('rand_late', 'ms_rand_intl_conf');
+        return this.getSnapshot();
+      }
+      if (s.month === 58 && !s.firedMilestones.has('rand_delay') && this.rng() < 0.75) {
+        fireOnce('rand_delay', 'ms_rand_delay_gig');
+        return this.getSnapshot();
+      }
 
       // 推进在投论文状态机
       const paperRes = paperSystem.advancePapers(s, this.rng);
@@ -853,8 +916,9 @@
       const ev = this.pickMonthlyEvent();
       if (ev) {
         if (ev.unique) s.seenEvents.add(ev.id);
-        if (ev.cooldown) s.cooldowns[ev.id] = s.month + ev.cooldown;
-        const text = typeof ev.text === 'function' ? ev.text(s) : ev.text;
+        s.eventCounts[ev.id] = (s.eventCounts[ev.id] || 0) + 1;
+        s.cooldowns[ev.id] = s.month + Math.max(ev.cooldown || 0, 22);
+        const text = this.resolveEventText(ev);
         const delta = ev.effect ? ev.effect(s) : (ev.delta || {});
         const tags = this.applyDelta(delta);
         this.pushLog({

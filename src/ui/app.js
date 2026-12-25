@@ -106,7 +106,8 @@
     ui.sim.startRun({
       disciplineId: ui.selectedDiscId,
       talentIds: getEffectiveTalentIds(),
-      stats: ui.stats
+      stats: ui.stats,
+      recentEventIds: storage.load().lastRunEventIds
     });
     ui.view = 'sim';
     audio.accept();
@@ -118,6 +119,7 @@
     if (!ui.recordedRun && snap.summary) {
       ui.recordedRun = true;
       storage.recordRunSummary(snap.summary);
+      storage.recordLastRunEvents(Object.keys((ui.sim && ui.sim.state && ui.sim.state.eventCounts) || {}));
       updateCodexBadge();
       audio.accept();
     }
